@@ -260,6 +260,17 @@ func (cli *Client) SetForceActiveDeliveryReceipts(active bool) {
 	}
 }
 
+// SetSuppressDeliveryReceipts controls whether delivery (2 grey-tick) receipts are sent.
+// When true, the client will silently drop delivery receipts for incoming messages.
+// Read receipts and sender receipts are not affected.
+// This is a zaplab extension — not part of upstream whatsmeow.
+func (cli *Client) SetSuppressDeliveryReceipts(suppress bool) {
+	if cli == nil {
+		return
+	}
+	cli.SuppressDeliveryReceipts.Store(suppress)
+}
+
 func buildBaseReceipt(id string, node *waBinary.Node) waBinary.Attrs {
 	attrs := waBinary.Attrs{
 		"id": id,
@@ -281,6 +292,8 @@ func (cli *Client) sendMessageReceipt(ctx context.Context, info *types.MessageIn
 		if info.Type == "peer_msg" {
 			attrs["type"] = string(types.ReceiptTypePeerMsg)
 		}
+	} else if cli.SuppressDeliveryReceipts.Load() {
+		return // zaplab: delivery receipt suppressed by user setting
 	} else if cli.sendActiveReceipts.Load() == 0 {
 		attrs["type"] = string(types.ReceiptTypeInactive)
 	}

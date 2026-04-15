@@ -87,6 +87,10 @@ type Client struct {
 
 	sendActiveReceipts atomic.Uint32
 
+	// SuppressDeliveryReceipts prevents sending delivery (2 grey-tick) receipts when true.
+	// Read/sender receipts are unaffected. Set via SetSuppressDeliveryReceipts.
+	SuppressDeliveryReceipts atomic.Bool
+
 	// EmitAppStateEventsOnFullSync can be set to true if you want to get app state events emitted
 	// even when re-syncing the whole state.
 	EmitAppStateEventsOnFullSync bool
